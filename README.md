@@ -13,3 +13,6 @@ See osu-to-pez/README.md for setup, testing, build and deployment instructions.
 Live site: https://i-qm-noooooob.github.io/osu--pez/
 
 Automated archive tests do not prove in-game compatibility; import and play generated files in Phira before relying on them.
+
+
+The v2 implementation includes parallel Web Worker batches, conversion validation, configurable preview judgement lines, and expanded History filters.
