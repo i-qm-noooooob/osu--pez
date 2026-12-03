@@ -26,8 +26,8 @@ export default function PreviewCanvas({notes,keyCount,nowMs,settings}:Props){
   }
   for(let lane=0;lane<keyCount;lane++){
    const center=lane*laneWidth+laneWidth/2+settings.lineOffsetX;
-   ctx.globalAlpha=settings.lineOpacity/100;ctx.strokeStyle="#e879f9";ctx.lineWidth=settings.lineThickness;
-   ctx.shadowColor="#d946ef";ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(center-laneWidth*.34,judgeY);ctx.lineTo(center+laneWidth*.34,judgeY);ctx.stroke();
+   ctx.globalAlpha=settings.lineOpacity/100;ctx.strokeStyle=settings.lineColor;ctx.lineWidth=settings.lineThickness;
+   ctx.shadowColor=settings.lineColor;ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(center-laneWidth*.34,judgeY);ctx.lineTo(center+laneWidth*.34,judgeY);ctx.stroke();
   }
   ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.fillStyle="rgba(255,255,255,.58)";ctx.font="11px monospace";ctx.fillText("PREVIEW · "+keyCount+"K",12,18);
  },[notes,keyCount,nowMs,settings]);

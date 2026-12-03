@@ -1,4 +1,4 @@
-export interface HistoryEntry {id:string;title:string;artist:string;difficulty:string;keyCount:number;bpm:string;rating:number;createdAt:number;fileName:string;status:"ready"|"chart-only"|"error"}
+export interface HistoryEntry {id:string;title:string;artist:string;difficulty:string;keyCount:number;bpm:string;bpmMin?:number;bpmMax?:number;durationSeconds?:number;rating:number;createdAt:number;fileName:string;status:"ready"|"chart-only"|"error"}
 const DB_NAME="osu-to-pez-history",STORE="conversions";
 function openDb():Promise<IDBDatabase>{
  return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,1);

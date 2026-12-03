@@ -7,6 +7,6 @@ export interface ManiaChart { formatVersion:number; keyCount:number; metadata:Ma
 export interface RatingStats { rating:number; bpmMin:number; bpmMax:number; avgNps:number; holdRatio:number; durationSeconds:number }
 export interface WorkerResult {
  id:string; name:string; chartJson:string; metadata:ManiaMetadata; keyCount:number; noteCount:number; holdCount:number;
- stats:RatingStats; warnings:string[]; audioBlob?:Blob; previewNotes?:ManiaNote[]; error?:string
+ stats:RatingStats; warnings:string[]; audioBlob?:Blob; previewNotes?:ManiaNote[]; convertedObjectCount?:number; differencePercent?:number; error?:string
 }
-export interface AppSettings { language:Language; theme:"dark"|"light"; playbackRate:number; speedMode:SpeedMode; noteSpeed:number; lineY:number; lineOffsetX:number; lineThickness:number; lineOpacity:number }
+export interface AppSettings { language:Language; theme:"dark"|"light"; playbackRate:number; speedMode:SpeedMode; noteSpeed:number; lineY:number; lineOffsetX:number; lineThickness:number; lineOpacity:number; lineColor:string }

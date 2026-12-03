@@ -7,10 +7,10 @@ import PreviewCanvas from "./PreviewCanvas";
 
 type Page="convert"|"settings"|"history"|"about";
 type Result=WorkerResult&{pezBlob?:Blob;finalChartJson?:string};
-const DEFAULT:AppSettings={language:"vi",theme:"dark",playbackRate:1,speedMode:"normal",noteSpeed:1,lineY:82,lineOffsetX:0,lineThickness:3,lineOpacity:100};
+const DEFAULT:AppSettings={language:"vi",theme:"dark",playbackRate:1,speedMode:"normal",noteSpeed:1,lineY:82,lineOffsetX:0,lineThickness:3,lineOpacity:100,lineColor:"#e879f9"};
 const TEXT={
- vi:{convert:"Chuyển đổi",settings:"Cài đặt",history:"Lịch sử",about:"Giới thiệu",tagline:"osu!mania → Phira · chạy hoàn toàn trên trình duyệt",drop:"Thả .osu / .osz vào đây",or:"hoặc",choose:"Chọn tệp",selectHint:"Có thể chọn nhiều chart và audio đi kèm",convertBtn:"Chuyển đổi chart",processing:"Đang xử lý…",error:"Lỗi",preview:"Xem trước",download:"Tải .pez",chartJson:"Tải chart.json",downloadAll:"Tải tất cả .pez",files:"Kết quả",notes:"Note",holds:"Hold",rating:"Độ khó ước tính",speed:"Tốc độ phát",mode:"Hiệu ứng âm thanh",normal:"Bình thường",nightcore:"Nightcore",daycore:"Low / Daycore",noteSpeed:"Tốc độ cuộn preview",lineY:"Vị trí judgement line",lineOffset:"Lệch X",thickness:"Độ dày line",opacity:"Độ mờ line",theme:"Giao diện",language:"Ngôn ngữ",dark:"Tối",light:"Sáng",search:"Tìm chart…",all:"Tất cả",delete:"Xóa",empty:"Chưa có lịch sử chuyển đổi.",privacy:"Tệp được xử lý ngay trên thiết bị, không tải lên máy chủ.",report:"Báo lỗi",play:"Phát preview",stop:"Dừng"},
- en:{convert:"Convert",settings:"Settings",history:"History",about:"About",tagline:"osu!mania → Phira · runs entirely in your browser",drop:"Drop .osu / .osz files here",or:"or",choose:"Choose files",selectHint:"Select multiple charts and their audio files",convertBtn:"Convert charts",processing:"Processing…",error:"Error",preview:"Preview",download:"Download .pez",chartJson:"Download chart.json",downloadAll:"Download all .pez",files:"Results",notes:"Notes",holds:"Holds",rating:"Estimated difficulty",speed:"Playback rate",mode:"Audio effect",normal:"Normal",nightcore:"Nightcore",daycore:"Low / Daycore",noteSpeed:"Preview note speed",lineY:"Judgement line Y",lineOffset:"X offset",thickness:"Line thickness",opacity:"Line opacity",theme:"Theme",language:"Language",dark:"Dark",light:"Light",search:"Search charts…",all:"All",delete:"Delete",empty:"No conversion history yet.",privacy:"Files are processed on your device; nothing is uploaded.",report:"Report bug",play:"Play preview",stop:"Stop"}
+ vi:{convert:"Chuyển đổi",settings:"Cài đặt",history:"Lịch sử",about:"Giới thiệu",tagline:"osu!mania → Phira · chạy hoàn toàn trên trình duyệt",drop:"Thả .osu / .osz vào đây",or:"hoặc",choose:"Chọn tệp",selectHint:"Có thể chọn nhiều chart và audio đi kèm",convertBtn:"Chuyển đổi chart",processing:"Đang xử lý…",error:"Lỗi",preview:"Xem trước",download:"Tải .pez",chartJson:"Tải chart.json",downloadAll:"Tải tất cả .pez",files:"Kết quả",notes:"Note",holds:"Hold",rating:"Độ khó ước tính",speed:"Tốc độ phát",mode:"Hiệu ứng âm thanh",normal:"Bình thường",nightcore:"Nightcore",daycore:"Low / Daycore",noteSpeed:"Tốc độ cuộn preview",lineY:"Vị trí judgement line",lineOffset:"Lệch X",thickness:"Độ dày line",opacity:"Độ mờ line",lineColor:"Màu judgement line",historyBpm:"Khoảng BPM",historyLength:"Độ dài",historyRating:"Sao",historySort:"Sắp xếp",allBpm:"Tất cả BPM",under120:"Dưới 120",range120180:"120–180",over180:"Trên 180",short:"Dưới 2 phút",medium:"2–4 phút",long:"Trên 4 phút",newest:"Mới nhất",highestRating:"Sao cao nhất",longest:"Dài nhất",alphabetical:"Tên A–Z",theme:"Giao diện",language:"Ngôn ngữ",dark:"Tối",light:"Sáng",search:"Tìm chart…",all:"Tất cả",delete:"Xóa",empty:"Chưa có lịch sử chuyển đổi.",privacy:"Tệp được xử lý ngay trên thiết bị, không tải lên máy chủ.",report:"Báo lỗi",play:"Phát preview",stop:"Dừng"},
+ en:{convert:"Convert",settings:"Settings",history:"History",about:"About",tagline:"osu!mania → Phira · runs entirely in your browser",drop:"Drop .osu / .osz files here",or:"or",choose:"Choose files",selectHint:"Select multiple charts and their audio files",convertBtn:"Convert charts",processing:"Processing…",error:"Error",preview:"Preview",download:"Download .pez",chartJson:"Download chart.json",downloadAll:"Download all .pez",files:"Results",notes:"Notes",holds:"Holds",rating:"Estimated difficulty",speed:"Playback rate",mode:"Audio effect",normal:"Normal",nightcore:"Nightcore",daycore:"Low / Daycore",noteSpeed:"Preview note speed",lineY:"Judgement line Y",lineOffset:"X offset",thickness:"Line thickness",opacity:"Line opacity",lineColor:"Judgement line color",historyBpm:"BPM range",historyLength:"Length",historyRating:"Stars",historySort:"Sort",allBpm:"All BPM",under120:"Below 120",range120180:"120–180",over180:"Above 180",short:"Under 2 min",medium:"2–4 min",long:"Over 4 min",newest:"Newest",highestRating:"Highest rating",longest:"Longest",alphabetical:"Name A–Z",theme:"Theme",language:"Language",dark:"Dark",light:"Light",search:"Search charts…",all:"All",delete:"Delete",empty:"No conversion history yet.",privacy:"Files are processed on your device; nothing is uploaded.",report:"Report bug",play:"Play preview",stop:"Stop"}
 };
 function downloadBlob(blob:Blob,name:string){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
 function slug(value:string){return value.normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,80)||"chart";}
@@ -20,7 +20,7 @@ export default function App(){
  const [settings,setSettings]=useState<AppSettings>(loadSettings),[page,setPage]=useState<Page>("convert");
  const [files,setFiles]=useState<File[]>([]),[results,setResults]=useState<Result[]>([]),[selectedId,setSelectedId]=useState("");
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(""),[history,setHistory]=useState<HistoryEntry[]>([]);
- const [historySearch,setHistorySearch]=useState(""),[historyKey,setHistoryKey]=useState("all"),[playing,setPlaying]=useState(false),[nowMs,setNowMs]=useState(0);
+ const [historySearch,setHistorySearch]=useState(""),[historyKey,setHistoryKey]=useState("all"),[historyBpm,setHistoryBpm]=useState("all"),[historyLength,setHistoryLength]=useState("all"),[historyRating,setHistoryRating]=useState("all"),[historySort,setHistorySort]=useState("newest"),[playing,setPlaying]=useState(false),[nowMs,setNowMs]=useState(0);
  const inputRef=useRef<HTMLInputElement>(null),t=TEXT[settings.language];
  const selected=results.find(item=>item.id===selectedId)||results[0],profile=speedProfile(settings.playbackRate,settings.speedMode);
 
@@ -45,15 +45,28 @@ export default function App(){
   setFiles(accepted);setResults([]);setSelectedId("");setMessage("");
  },[settings.language]);
 
- const convert=useCallback(()=>{
+ const convert=useCallback(async()=>{
   if(!files.length||busy)return;
   setBusy(true);setMessage("");
-  const id=crypto.randomUUID(),worker=new Worker(new URL("../workers/batchConvert.worker.ts",import.meta.url),{type:"module"});
-  worker.onmessage=async(event:MessageEvent<{type:string;id:string;results?:WorkerResult[];error?:string}>)=>{
-   if(event.data.id!==id)return;worker.terminate();
-   if(event.data.type==="failed"||!event.data.results){setMessage(event.data.error||"Conversion failed.");setBusy(false);return;}
-   const output:Result[]=[];
-   for(const item of event.data.results){
+  try{
+   const charts=files.filter(file=>/\.(osu|osz)$/i.test(file.name));
+   const audios=files.filter(file=>!/\.(osu|osz)$/i.test(file.name));
+   const workerCount=Math.min(charts.length,Math.max(1,Math.min(4,navigator.hardwareConcurrency||2)));
+   const chunkSize=Math.ceil(charts.length/workerCount);
+   const chunks=Array.from({length:workerCount},(_,index)=>charts.slice(index*chunkSize,(index+1)*chunkSize)).filter(chunk=>chunk.length>0);
+   const batches=await Promise.all(chunks.map(chunk=>new Promise<WorkerResult[]>((resolve,reject)=>{
+    const id=crypto.randomUUID(),worker=new Worker(new URL("../workers/batchConvert.worker.ts",import.meta.url),{type:"module"});
+    worker.onmessage=(event:MessageEvent<{type:string;id:string;results?:WorkerResult[];error?:string}>)=>{
+     if(event.data.id!==id)return;
+     worker.terminate();
+     if(event.data.type==="failed"||!event.data.results)reject(new Error(event.data.error||"Worker conversion failed."));
+     else resolve(event.data.results);
+    };
+    worker.onerror=event=>{worker.terminate();reject(new Error(event.message||"Worker failed."));};
+    worker.postMessage({id,files:[...chunk,...audios]});
+   })));
+   const workerResults=batches.flat(),output:Result[]=[];
+   for(const item of workerResults){
     if(item.error||!item.chartJson){output.push(item);continue;}
     let pezBlob:Blob|undefined,finalChartJson=item.chartJson;
     if(item.audioBlob){
@@ -72,15 +85,14 @@ export default function App(){
     output.push({...item,pezBlob,finalChartJson});
     try{await saveHistory({id:item.id,title:item.metadata.title,artist:item.metadata.artist,difficulty:item.metadata.difficultyName,
      keyCount:item.keyCount,bpm:item.stats.bpmMin===item.stats.bpmMax?item.stats.bpmMin.toFixed(1):item.stats.bpmMin.toFixed(0)+"–"+item.stats.bpmMax.toFixed(0),
-     rating:item.stats.rating,createdAt:Date.now(),fileName:item.name,status:pezBlob?"ready":"chart-only"});}
-    catch{/* Keep converted files usable when IndexedDB is blocked. */}
+     bpmMin:item.stats.bpmMin,bpmMax:item.stats.bpmMax,durationSeconds:item.stats.durationSeconds,
+     rating:item.stats.rating,createdAt:Date.now(),fileName:item.name,status:pezBlob?"ready":"chart-only"});
+    }catch{/* Keep converted files usable when IndexedDB is blocked. */}
    }
-   setResults(output);setSelectedId(output.find(item=>!item.error)?.id||"");setNowMs(0);setBusy(false);await refreshHistory();
-  };
-  worker.onerror=event=>{worker.terminate();setMessage(event.message||"Worker failed.");setBusy(false);};
-  worker.postMessage({id,files});
+   setResults(output);setSelectedId(output.find(item=>!item.error)?.id||"");setNowMs(0);await refreshHistory();
+  }catch(error){setMessage(error instanceof Error?error.message:String(error));}
+  finally{setBusy(false);}
  },[files,busy,settings.playbackRate,settings.speedMode,profile.effectiveSpeed,refreshHistory]);
-
  const downloadSelected=()=>{if(!selected)return;
   if(selected.pezBlob)downloadBlob(selected.pezBlob,slug(selected.name)+".pez");
   else if(selected.finalChartJson||selected.chartJson)downloadBlob(new Blob([selected.finalChartJson||selected.chartJson],{type:"application/json"}),slug(selected.name)+".json");
@@ -109,10 +121,18 @@ export default function App(){
   window.addEventListener("keydown",onKey);return()=>window.removeEventListener("keydown",onKey);
  });
 
- const filteredHistory=useMemo(()=>history.filter(item=>{
-  const query=historySearch.toLowerCase(),match=(item.title+" "+item.artist+" "+item.fileName).toLowerCase().includes(query);
-  return match&&(historyKey==="all"||String(item.keyCount)===historyKey);
- }),[history,historySearch,historyKey]);
+ const filteredHistory=useMemo(()=>{
+  const filtered=history.filter(item=>{
+   const query=historySearch.toLowerCase(),matches=(item.title+" "+item.artist+" "+item.fileName).toLowerCase().includes(query);
+   const bpmMin=item.bpmMin??Number.parseFloat(item.bpm),bpmMax=item.bpmMax??bpmMin;
+   const bpmMatch=historyBpm==="all"||(historyBpm==="under120"&&bpmMax<120)||(historyBpm==="range120180"&&bpmMin>=120&&bpmMax<=180)||(historyBpm==="over180"&&bpmMin>180);
+   const duration=item.durationSeconds??0;
+   const durationMatch=historyLength==="all"||(historyLength==="short"&&duration>0&&duration<120)||(historyLength==="medium"&&duration>=120&&duration<=240)||(historyLength==="long"&&duration>240);
+   const ratingMatch=historyRating==="all"||String(item.rating)===historyRating;
+   return matches&&(historyKey==="all"||String(item.keyCount)===historyKey)&&bpmMatch&&durationMatch&&ratingMatch;
+  });
+  return filtered.sort((a,b)=>historySort==="rating"?b.rating-a.rating:historySort==="duration"?(b.durationSeconds??0)-(a.durationSeconds??0):historySort==="name"?a.title.localeCompare(b.title):b.createdAt-a.createdAt);
+ },[history,historySearch,historyKey,historyBpm,historyLength,historyRating,historySort]);
  const nav=[{id:"convert" as const,icon:"⇄",label:t.convert},{id:"settings" as const,icon:"⚙",label:t.settings},{id:"history" as const,icon:"◷",label:t.history},{id:"about" as const,icon:"ⓘ",label:t.about}];
 
  return <div className={"app-shell "+(settings.theme==="light"?"light":"")}>
@@ -150,6 +170,7 @@ export default function App(){
         <div className="preview-footer"><span>{selected.keyCount}K</span><span>{selected.stats.durationSeconds.toFixed(1)}s</span><span>{selected.stats.avgNps.toFixed(2)} NPS</span><span>{selected.stats.bpmMin.toFixed(0)}–{selected.stats.bpmMax.toFixed(0)} BPM</span></div>
        </div>
        <div className="stats-grid"><div className="stat-card"><small>{t.notes}</small><strong>{selected.noteCount}</strong></div><div className="stat-card"><small>{t.holds}</small><strong>{selected.holdCount}</strong></div><div className="stat-card"><small>{t.rating}</small><strong>{selected.stats.rating}<em>★</em></strong></div></div>
+       <div className="notice compare-notice">Source objects: {selected.noteCount+selected.holdCount} · Converted objects: {selected.convertedObjectCount??selected.noteCount+selected.holdCount} · Difference: {(selected.differencePercent??0).toFixed(1)}%</div>
        {selected.warnings.length>0&&<div className="notice warn-notice">{selected.warnings.map((warning,index)=><div key={index}>⚠ {warning}</div>)}</div>}
        <div className="download-row"><button className="primary-button" onClick={downloadSelected}>{selected.pezBlob?t.download:t.chartJson}</button><button className="secondary-button" onClick={()=>downloadBlob(new Blob([selected.finalChartJson||selected.chartJson],{type:"application/json"}),slug(selected.name)+".json")}>{t.chartJson}</button></div>
        <div className="panel compact-settings"><div className="slider-row"><label>{t.speed}<b>{settings.playbackRate.toFixed(2)}x</b></label><input type="range" min=".5" max="2" step=".05" value={settings.playbackRate} onChange={event=>update("playbackRate",Number(event.target.value))}/></div>
@@ -167,11 +188,19 @@ export default function App(){
      <div className="setting-pair"><label>{t.language}</label><select value={settings.language} onChange={event=>update("language",event.target.value as Language)}><option value="vi">Tiếng Việt</option><option value="en">English</option></select></div>
      <hr/><h2>Preview judgement lines</h2>
      {([["lineY",t.lineY,0,100,1,"%"],["lineOffsetX",t.lineOffset,-50,50,1,"px"],["lineThickness",t.thickness,1,10,1,"px"],["lineOpacity",t.opacity,0,100,1,"%"],["noteSpeed",t.noteSpeed,.5,3,.1,"x"]] as const).map(([key,label,min,max,step,unit])=><div className="slider-row large" key={key}><label>{label}<b>{Number(settings[key]).toFixed(key==="noteSpeed"?1:0)}{unit}</b></label><input type="range" min={min} max={max} step={step} value={settings[key]} onChange={event=>update(key,Number(event.target.value))}/></div>)}
+     <div className="setting-pair"><label>{t.lineColor}</label><input type="color" value={settings.lineColor} onChange={event=>update("lineColor",event.target.value)}/></div>
      <button className="secondary-button" onClick={()=>setSettings(DEFAULT)}>Reset settings</button>
     </div>
    </section>}
    {page==="history"&&<section className="page-stack"><div className="hero-row"><div><div className="eyebrow neon-text">LOCAL DATABASE</div><h1>{t.history}<span>.</span></h1><p>Stored in this browser with IndexedDB.</p></div></div>
-    <div className="history-tools"><input value={historySearch} onChange={event=>setHistorySearch(event.target.value)} placeholder={t.search}/><select value={historyKey} onChange={event=>setHistoryKey(event.target.value)}><option value="all">{t.all} · Key count</option>{Array.from({length:10},(_,index)=><option key={index+1} value={String(index+1)}>{index+1}K</option>)}</select></div>
+    <div className="history-tools history-filters">
+     <input value={historySearch} onChange={event=>setHistorySearch(event.target.value)} placeholder={t.search}/>
+     <select value={historyKey} onChange={event=>setHistoryKey(event.target.value)}><option value="all">{t.all} · Key count</option>{Array.from({length:10},(_,index)=><option key={index+1} value={String(index+1)}>{index+1}K</option>)}</select>
+     <select aria-label={t.historyBpm} value={historyBpm} onChange={event=>setHistoryBpm(event.target.value)}><option value="all">{t.allBpm}</option><option value="under120">{t.under120}</option><option value="range120180">{t.range120180}</option><option value="over180">{t.over180}</option></select>
+     <select aria-label={t.historyLength} value={historyLength} onChange={event=>setHistoryLength(event.target.value)}><option value="all">{t.historyLength}: {t.all}</option><option value="short">{t.short}</option><option value="medium">{t.medium}</option><option value="long">{t.long}</option></select>
+     <select aria-label={t.historyRating} value={historyRating} onChange={event=>setHistoryRating(event.target.value)}><option value="all">{t.historyRating}: {t.all}</option>{Array.from({length:10},(_,index)=><option key={index+1} value={String(index+1)}>{index+1}★</option>)}</select>
+     <select aria-label={t.historySort} value={historySort} onChange={event=>setHistorySort(event.target.value)}><option value="newest">{t.newest}</option><option value="rating">{t.highestRating}</option><option value="duration">{t.longest}</option><option value="name">{t.alphabetical}</option></select>
+    </div>
     <div className="panel history-list">{filteredHistory.length===0?<div className="empty-state">{t.empty}</div>:filteredHistory.map(item=><div className="history-row" key={item.id}><div><b>{item.title}</b><small>{item.artist} · {item.keyCount}K · {item.bpm} BPM · {item.rating}★</small></div><div className="history-actions"><time>{new Date(item.createdAt).toLocaleDateString()}</time><button className="text-button danger-text" onClick={async()=>{await deleteHistory(item.id);await refreshHistory();}}>{t.delete}</button></div></div>)}</div>
    </section>}
    {page==="about"&&<section className="page-stack narrow-page"><div className="hero-row"><div><div className="eyebrow neon-text">ABOUT THIS TOOL</div><h1>osu→pez<span>.</span></h1><p>Browser-based osu!mania chart conversion for Phira.</p></div></div>

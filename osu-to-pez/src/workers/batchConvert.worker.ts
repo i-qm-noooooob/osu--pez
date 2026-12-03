@@ -13,10 +13,18 @@ function failure(name:string,error:unknown):WorkerResult{
 async function build(text:string,name:string,audioBlob?:Blob,audioName=""):Promise<WorkerResult>{
  const chart=parseOsuMania(text,name),converted=convertManiaToRpe(chart),warnings=[...chart.warnings];
  if(!audioBlob)warnings.push("Audio is missing. Add the AudioFilename file or use an .osz archive; only chart.json can be exported.");
+ const rpe=JSON.parse(converted.json) as {judgeLineList:Array<{notes:Array<{type:number}>}>};
+ const outputNotes=rpe.judgeLineList[0]?.notes??[];
+ const convertedObjectCount=outputNotes.length;
+ const differencePercent=Math.abs(convertedObjectCount-chart.notes.length)/Math.max(1,chart.notes.length)*100;
+ const expectedHolds=chart.notes.filter(note=>note.isHold).length;
+ const convertedHolds=outputNotes.filter(note=>note.type===2).length;
+ if(differencePercent>5)warnings.push("Validation warning: converted object count differs from the source by more than 5%.");
+ if(convertedHolds!==expectedHolds)warnings.push("Validation warning: Hold Note count changed during conversion.");
  return {id:crypto.randomUUID(),name:chart.metadata.title+" - "+chart.metadata.difficultyName,chartJson:converted.json,
   metadata:{...chart.metadata,audioFilename:audioName||chart.metadata.audioFilename||"song.mp3"},
-  keyCount:chart.keyCount,noteCount:chart.notes.filter(note=>!note.isHold).length,holdCount:chart.notes.filter(note=>note.isHold).length,
-  stats:converted.stats,warnings,audioBlob,previewNotes:chart.notes};
+  keyCount:chart.keyCount,noteCount:chart.notes.filter(note=>!note.isHold).length,holdCount:expectedHolds,
+  stats:converted.stats,warnings,audioBlob,previewNotes:chart.notes,convertedObjectCount,differencePercent};
 }
 async function handle(files:File[]):Promise<WorkerResult[]>{
  const results:WorkerResult[]=[],audioFiles=files.filter(file=>isAudio(file.name));

@@ -55,6 +55,7 @@ export function parseOsuMania(text: string, sourceFilename = "beatmap.osu"): Man
     warnings.push("No uninherited timing point found; using a fallback tempo of 120 BPM.");
   }
   if (timingPoints.some(point=>point.inherited)) warnings.push("Inherited timing points (mania scroll velocity / SV) were detected. SV is intentionally ignored; hit timestamps are preserved.");
+  if (section(text,"Events").length > 0) warnings.push("Storyboard or visual event data was detected in [Events] and has been ignored.");
   const notes: ManiaNote[] = [];
   for (const line of section(text,"HitObjects")) {
     const fields=line.split(",");
