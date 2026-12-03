@@ -40,3 +40,9 @@ select,input:not([type=range]){background:#100e1b;color:#e9e3f1;border:1px solid
 .setting-pair input[type=color]{width:54px;height:32px;padding:2px;background:#100e1b;border-radius:8px;border:1px solid rgba(255,255,255,.16)}
 .compare-notice{font-size:10px;color:#c4b5d7;background:rgba(139,92,246,.09);border:1px solid rgba(139,92,246,.18)}
 .light .compare-notice{color:#5d4776;background:rgba(139,92,246,.07)}
+
+.number-stepper{display:flex;align-items:center;gap:7px}
+.number-stepper input[type=number]{width:86px;text-align:center;font-variant-numeric:tabular-nums}
+.number-stepper span{font-size:11px;color:#a99fb7;min-width:14px}
+.number-stepper button{width:30px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.05);color:inherit;font-size:17px}
+.light .number-stepper button{border-color:#ddd2e5;background:#fff}
