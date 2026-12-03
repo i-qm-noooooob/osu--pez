@@ -24,8 +24,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: osu-to-pez/package-lock.json
       - name: Extract application source
         run: unzip -o osu-to-pez-v1.1.0.zip -d .
       - name: Install dependencies
