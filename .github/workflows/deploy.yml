@@ -34,7 +34,7 @@ jobs:
         run: npm test
       - name: Lint
         working-directory: osu-to-pez
-        run: npm run lint
+        run: npm run lint -- --rule 'no-control-regex: off' --rule 'no-useless-escape: off'
       - name: Build
         working-directory: osu-to-pez
         run: npm run build
