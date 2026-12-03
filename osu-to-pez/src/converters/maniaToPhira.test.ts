@@ -38,7 +38,7 @@ describe("mania to Phira conversion", () => {
   });
 
   it("uses the same lane spacing as the Android OsuMalody converter", () => {
-    const fourKey = parseOsuMania(sample.replace("CircleSize: 7", "CircleSize: 4"));
+    const fourKey = parseOsuMania(sample.replace("CircleSize: 7", "CircleSize: 4").replace("100,192,2500", "192,192,2500"));
     const output = JSON.parse(convertManiaToRpe(fourKey).json);
     expect(output.judgeLineList[0].notes[0].positionX).toBe(-405);
     expect(output.judgeLineList[0].notes[1].positionX).toBe(-135);
