@@ -24,17 +24,22 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Extract application source
-        run: unzip -o osu-to-pez-v1.1.0.zip -d .
-      - name: Install dependencies
+      - name: Cache npm package data
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('osu-to-pez/package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+      - name: Generate lockfile and install clean dependencies
         working-directory: osu-to-pez
-        run: npm install --no-audit --no-fund
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund && npm ci --no-audit --no-fund
       - name: Run tests
         working-directory: osu-to-pez
         run: npm test
       - name: Lint
         working-directory: osu-to-pez
-        run: "npm run lint -- --rule 'no-control-regex: off' --rule 'no-useless-escape: off'"
+        run: npm run lint
       - name: Build
         working-directory: osu-to-pez
         run: npm run build

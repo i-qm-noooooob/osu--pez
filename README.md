@@ -1,17 +1,15 @@
-# osu--pez
+# osu→pez
 
-A browser-based osu!standard to Phira .pez converter.
+A browser-based osu!mania to Phira chart converter. The complete application source is under the osu-to-pez directory.
 
-## Source bundle
-The application source is provided in `osu-to-pez-v1.1.0.zip`. Extract it into the repository root so that `package.json`, `src/`, and `vite.config.ts` are at the root.
+- Client-side conversion with no backend or file uploads
+- osu!mania v14+ .osu / .osz, 1K–10K lanes, Tap and Hold
+- RPE-based Phira .pez output
+- Web Worker batch conversion, Canvas preview and Web Audio effects
+- Vietnamese / English UI and IndexedDB history
 
-## Deployment
-The GitHub Actions workflow builds the Vite app and deploys it to GitHub Pages. The repository must be public on GitHub Free for Pages hosting.
+See osu-to-pez/README.md for setup, testing, build and deployment instructions.
 
-After extracting the source bundle, open Settings → Pages and select **GitHub Actions** as the build and deployment source.
+Live site: https://i-qm-noooooob.github.io/osu--pez/
 
-The expected site URL is:
-https://i-qm-noooooob.github.io/osu--pez/
-
-## Validation
-The source bundle includes tests. A successful remote Actions run is required before treating the build as verified. Phira import/playback compatibility still needs a real-device test.
+Automated archive tests do not prove in-game compatibility; import and play generated files in Phira before relying on them.
