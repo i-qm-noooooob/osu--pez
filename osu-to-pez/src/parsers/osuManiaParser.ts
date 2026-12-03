@@ -80,5 +80,7 @@ export function parseOsuMania(text: string, sourceFilename = "beatmap.osu"): Man
   const creator=metadata.get("Creator")||"Unknown charter";
   const difficultyName=metadata.get("Version")||keyCount+"K";
   const audioFilename=(general.get("AudioFilename")||"").replace(/\\/g,"/").split("/").pop()||"";
-  return {formatVersion,keyCount,metadata:{title,artist,creator,difficultyName,audioFilename,sourceFilename,backgroundFilename:"background.png"},timingPoints,notes,durationMs:Math.max(...notes.map(note=>note.endTimeMs)),warnings};
+  const backgroundEvent=section(text,"Events").map(line=>line.match(/^\s*0\s*,\s*0\s*,\s*"([^"]+)"/)).find(match=>match?.[1]);
+  const backgroundFilename=(backgroundEvent?.[1]||"").replace(/\\/g,"/").split("/").pop()||"background.png";
+  return {formatVersion,keyCount,metadata:{title,artist,creator,difficultyName,audioFilename,sourceFilename,backgroundFilename},timingPoints,notes,durationMs:Math.max(...notes.map(note=>note.endTimeMs)),warnings};
 }
