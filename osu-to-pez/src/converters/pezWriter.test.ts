@@ -9,7 +9,7 @@ describe("Phira pack writer",()=>{
   expect(zip.file("info.yml")).not.toBeNull();expect(zip.file("chart.json")).not.toBeNull();expect(zip.file("song.mp3")).not.toBeNull();
   const bytes=await zip.file("background.png")!.async("uint8array");
   expect(Array.from(bytes.slice(0,8))).toEqual([137,80,78,71,13,10,26,10]);
-  expect(new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint32(16)).toBe(512);
+  expect(new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint32(16)).toBe(64);
   expect(await zip.file("info.yml")!.async("string")).toContain("illustration: 'background.png'");
  });
  it("embeds source background using same filename as chart metadata",async()=>{
