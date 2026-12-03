@@ -68,26 +68,32 @@ export default function App(){
    const workerResults=batches.flat(),output:Result[]=[];
    for(const item of workerResults){
     if(item.error||!item.chartJson){output.push(item);continue;}
-    let pezBlob:Blob|undefined,finalChartJson=item.chartJson;
-    if(item.audioBlob){
-     try{
-      const audio=await transformAudio(item.audioBlob,settings.playbackRate,settings.speedMode);
-      const transformed=Math.abs(profile.effectiveSpeed-1)>.0001;
-      const musicFilename=transformed?"audio.wav":(item.metadata.audioFilename||"song.mp3");
-      const initialOffset=Number(JSON.parse(item.chartJson).META.offset||0);
-      const pack=await writePez(item.chartJson,audio,{
-       title:item.metadata.title,artist:item.metadata.artist,creator:item.metadata.creator,difficulty:item.metadata.difficultyName,
-       rating:item.stats.rating,musicFilename,offsetMs:initialOffset,backgroundFilename:item.metadata.backgroundFilename
-      },profile.effectiveSpeed,item.backgroundBlob);
-      pezBlob=pack.pez;finalChartJson=pack.chartJson;
-     }catch(error){item.warnings.push("Audio processing failed: "+(error instanceof Error?error.message:String(error)));}
+    if(!item.audioBlob||item.audioBlob.size===0){
+     output.push({...item,error:"Không có audio hợp lệ nên không thể tạo file .pez. Hãy chọn đúng AudioFilename hoặc dùng file .osz đầy đủ."});
+     continue;
     }
-    output.push({...item,pezBlob,finalChartJson});
-    try{await saveHistory({id:item.id,title:item.metadata.title,artist:item.metadata.artist,difficulty:item.metadata.difficultyName,
-     keyCount:item.keyCount,bpm:item.stats.bpmMin===item.stats.bpmMax?item.stats.bpmMin.toFixed(1):item.stats.bpmMin.toFixed(0)+"–"+item.stats.bpmMax.toFixed(0),
-     bpmMin:item.stats.bpmMin,bpmMax:item.stats.bpmMax,durationSeconds:item.stats.durationSeconds,
-     rating:item.stats.rating,createdAt:Date.now(),fileName:item.name,status:pezBlob?"ready":"chart-only"});
-    }catch{/* Keep converted files usable when IndexedDB is blocked. */}
+    try{
+     const audio=await transformAudio(item.audioBlob,settings.playbackRate,settings.speedMode);
+     const transformed=Math.abs(profile.effectiveSpeed-1)>.0001;
+     const musicFilename=transformed?"audio.wav":(item.metadata.audioFilename||"song.mp3");
+     const initialOffset=Number(JSON.parse(item.chartJson).META.offset||0);
+     const pack=await writePez(item.chartJson,audio,{
+      title:item.metadata.title,artist:item.metadata.artist,creator:item.metadata.creator,difficulty:item.metadata.difficultyName,
+      rating:item.stats.rating,musicFilename,offsetMs:initialOffset,backgroundFilename:item.metadata.backgroundFilename
+     },profile.effectiveSpeed,item.backgroundBlob);
+     output.push({...item,pezBlob:pack.pez,finalChartJson:pack.chartJson});
+     try{
+      await saveHistory({
+       id:item.id,title:item.metadata.title,artist:item.metadata.artist,difficulty:item.metadata.difficultyName,
+       keyCount:item.keyCount,
+       bpm:item.stats.bpmMin===item.stats.bpmMax?item.stats.bpmMin.toFixed(1):item.stats.bpmMin.toFixed(0)+"–"+item.stats.bpmMax.toFixed(0),
+       bpmMin:item.stats.bpmMin,bpmMax:item.stats.bpmMax,durationSeconds:item.stats.durationSeconds,
+       rating:item.stats.rating,createdAt:Date.now(),fileName:item.name,status:"ready"
+      });
+     }catch{/* Keep converted files usable when IndexedDB is blocked. */}
+    }catch(error){
+     output.push({...item,error:"Không tạo được .pez: "+(error instanceof Error?error.message:String(error))});
+    }
    }
    setResults(output);setSelectedId(output.find(item=>!item.error)?.id||"");setNowMs(0);await refreshHistory();
   }catch(error){setMessage(error instanceof Error?error.message:String(error));}
@@ -100,7 +106,13 @@ export default function App(){
  const downloadAll=async()=>{
   const ready=results.filter(item=>item.pezBlob);if(!ready.length)return;
   const {default:JSZip}=await import("jszip");const zip=new JSZip();
-  ready.forEach(item=>zip.file(slug(item.name)+".pez",item.pezBlob!));
+  const filenameCounts=new Map<string,number>();
+  ready.forEach(item=>{
+   const base=slug(item.name);
+   const count=(filenameCounts.get(base)||0)+1;
+   filenameCounts.set(base,count);
+   zip.file((count===1?base:base+"-"+count)+".pez",item.pezBlob!);
+  });
   downloadBlob(await zip.generateAsync({type:"blob"}),"osu-to-pez-batch.zip");
  };
  const togglePlay=async()=>{
