@@ -13,4 +13,5 @@ describe("osu!mania parser",()=>{
  it("rejects non-mania charts",()=>{expect(()=>parseOsuMania(sample.replace("Mode: 3","Mode: 0"))).toThrow(/not osu!mania/i);});
  it("detects inherited timing points and warns about SV",()=>{const chart=parseOsuMania(sample);expect(chart.timingPoints.some(point=>point.inherited)).toBe(true);expect(chart.warnings.some(warning=>warning.includes("SV"))).toBe(true);});
  it("supports 10K lane calculation",()=>{const ten=sample.replace("CircleSize: 4","CircleSize: 10").replace("64,192,500","511,192,500");expect(parseOsuMania(ten).notes[0].column).toBe(9);});
+ it("warns when storyboard event data is present",()=>{const withEvents=sample.replace("[HitObjects]","[Events]\n0,0,\\\"background.png\\\",0,0\n[HitObjects]");expect(parseOsuMania(withEvents).warnings.some(warning=>warning.includes("Storyboard"))).toBe(true);});
 });

@@ -6,9 +6,9 @@ A browser-only osu!mania (.osu / .osz) to Phira (.pez) converter. Files are proc
 - osu!mania v14+ parser for 1K–10K, Tap and Hold notes
 - Tempo-map integration to convert hit timestamps into RPE beat triples
 - Phira pack output with root-level info.yml, chart.json, audio and generated background placeholder
-- Batch processing in a Web Worker
-- Canvas preview, playback speed, Nightcore / Daycore and separate note-scroll speed
-- IndexedDB history, localStorage preferences, Vietnamese and English interface
+- Batch processing across up to four Web Workers, with per-chart validation comparing source and output note counts
+- Canvas preview with editable judgement-line color/position/opacity/thickness, playback speed, Nightcore / Daycore and separate note-scroll speed
+- IndexedDB history with key-count/BPM/length/star filters and sorting, localStorage preferences, Vietnamese and English interface
 
 ## Local development
 Run npm install, then npm run dev.

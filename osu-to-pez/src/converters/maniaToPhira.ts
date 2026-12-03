@@ -50,7 +50,7 @@ export function convertManiaToRpe(chart:ManiaChart):{json:string;stats:RatingSta
   const stats=estimateRating(chart), offsetMs=-Math.round(first.timeMs);
   const rpe={
     BPMList,
-    META:{RPEVersion:160,background:"background.png",charter:chart.metadata.creator,composer:chart.metadata.artist,
+    META:{RPEVersion:153,background:"background.png",charter:chart.metadata.creator,composer:chart.metadata.artist,
       illustration:chart.metadata.artist,level:chart.metadata.difficultyName+" Lv."+stats.rating,name:chart.metadata.title,
       offset:offsetMs,song:chart.metadata.audioFilename||"song.mp3"},
     judgeLineList:[{Group:0,Name:"osu!mania",Texture:"line.png",anchor:[.5,.5],father:-1,isCover:1,notes,
