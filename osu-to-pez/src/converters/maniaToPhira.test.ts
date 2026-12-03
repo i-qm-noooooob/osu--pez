@@ -37,6 +37,19 @@ describe("mania to Phira conversion", () => {
     expect(timeToBeat(3000, parseOsuMania(sample).timingPoints)).toBeCloseTo(6.5);
   });
 
+  it("uses the first timing-point timestamp as a positive RPE offset", () => {
+    const chart = parseOsuMania(sample.replace("0,500,4,2,1,100,1,0", "1000,500,4,2,1,100,1,0"));
+    const converted = convertManiaToRpe(chart);
+    const output = JSON.parse(converted.json);
+    expect(converted.offsetMs).toBe(1000);
+    expect(output.META.offset).toBe(1000);
+  });
+
+  it("preserves a negative first timing-point timestamp", () => {
+    const chart = parseOsuMania(sample.replace("0,500,4,2,1,100,1,0", "-500,500,4,2,1,100,1,0"));
+    expect(convertManiaToRpe(chart).offsetMs).toBe(-500);
+  });
+
   it("uses the same lane spacing as the Android OsuMalody converter", () => {
     const fourKey = parseOsuMania(sample.replace("CircleSize: 7", "CircleSize: 4").replace("100,192,2500", "192,192,2500"));
     const output = JSON.parse(convertManiaToRpe(fourKey).json);
