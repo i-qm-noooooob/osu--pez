@@ -1,0 +1,56 @@
+name: Build and deploy osu-to-pez
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: osu-to-pez/package-lock.json
+      - name: Extract application source
+        run: unzip -o osu-to-pez-v1.1.0.zip -d .
+      - name: Install dependencies
+        working-directory: osu-to-pez
+        run: npm install --no-audit --no-fund
+      - name: Run tests
+        working-directory: osu-to-pez
+        run: npm test
+      - name: Lint
+        working-directory: osu-to-pez
+        run: npm run lint
+      - name: Build
+        working-directory: osu-to-pez
+        run: npm run build
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: osu-to-pez/dist
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
