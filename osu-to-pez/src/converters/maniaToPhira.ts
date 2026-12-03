@@ -175,7 +175,7 @@ export function convertManiaToRpe(
   };
 
   const stats = estimateRating(chart);
-  const offsetMs = -Math.round(first.timeMs);
+  const offsetMs = Math.round(first.timeMs);
   const rpe = {
     BPMList,
     META: {
