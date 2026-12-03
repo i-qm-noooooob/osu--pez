@@ -8,7 +8,7 @@ export default function PreviewCanvas({notes,keyCount,nowMs,settings}:Props){
   const box=canvas.getBoundingClientRect(),ratio=Math.min(window.devicePixelRatio||1,2);
   canvas.width=Math.max(1,Math.round(box.width*ratio));canvas.height=Math.max(1,Math.round(box.height*ratio));
   const ctx=canvas.getContext("2d");if(!ctx)return;ctx.scale(ratio,ratio);
-  const width=box.width,height=box.height,laneWidth=width/Math.max(1,keyCount),judgeY=height*settings.lineY/100;
+  const width=box.width,height=box.height,laneWidth=width/Math.max(1,keyCount),judgeY=height*Math.max(0,Math.min(280,settings.lineY))/280;
   ctx.fillStyle="#0b0915";ctx.fillRect(0,0,width,height);
   for(let lane=0;lane<keyCount;lane++){
    ctx.fillStyle=lane%2?"rgba(255,255,255,.025)":"rgba(255,255,255,.045)";
