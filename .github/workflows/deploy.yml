@@ -1,3 +1,4 @@
+# v2 application pipeline: build from the committed osu-to-pez source directory.
 name: Build and deploy osu-to-pez
 
 on:
