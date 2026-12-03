@@ -3,7 +3,7 @@ type Beat=[number,number,number];
 function gcd(a:number,b:number):number { return b===0?Math.abs(a):gcd(b,a%b); }
 export function toBeat(value:number):Beat {
   const whole=Math.floor(value), denominator=1_000_000;
-  let numerator=Math.round((value-whole)*denominator);
+  const numerator=Math.round((value-whole)*denominator);
   if(numerator>=denominator) return [whole+1,0,1];
   if(numerator===0) return [whole,0,1];
   const divisor=gcd(numerator,denominator);
