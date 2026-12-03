@@ -6,11 +6,12 @@ interface RequestMessage{id:string;files:File[]}
 const scope=self as unknown as DedicatedWorkerGlobalScope;
 const basename=(value:string)=>value.replace(/\\/g,"/").split("/").pop()?.toLowerCase()??value.toLowerCase();
 const isAudio=(name:string)=>/\.(mp3|ogg|wav|m4a|flac)$/i.test(name);
+const isImage=(name:string)=>/\.(png|jpe?g)$/i.test(name);
 function failure(name:string,error:unknown):WorkerResult{
  return {id:crypto.randomUUID(),name,chartJson:"",metadata:{title:name,artist:"",creator:"",difficultyName:"",audioFilename:"",sourceFilename:name,backgroundFilename:"background.png"},
   keyCount:0,noteCount:0,holdCount:0,stats:{rating:0,bpmMin:0,bpmMax:0,avgNps:0,holdRatio:0,durationSeconds:0},warnings:[],error:error instanceof Error?error.message:String(error)};
 }
-async function build(text:string,name:string,audioBlob?:Blob,audioName=""):Promise<WorkerResult>{
+async function build(text:string,name:string,audioBlob?:Blob,audioName="",backgroundBlob?:Blob,backgroundName=""):Promise<WorkerResult>{
  const chart=parseOsuMania(text,name),converted=convertManiaToRpe(chart),warnings=[...chart.warnings];
  if(!audioBlob)warnings.push("Audio is missing. Add the AudioFilename file or use an .osz archive; only chart.json can be exported.");
  const rpe=JSON.parse(converted.json) as {judgeLineList:Array<{notes:Array<{type:number}>}>};
@@ -22,12 +23,12 @@ async function build(text:string,name:string,audioBlob?:Blob,audioName=""):Promi
  if(differencePercent>5)warnings.push("Validation warning: converted object count differs from the source by more than 5%.");
  if(convertedHolds!==expectedHolds)warnings.push("Validation warning: Hold Note count changed during conversion.");
  return {id:crypto.randomUUID(),name:chart.metadata.title+" - "+chart.metadata.difficultyName,chartJson:converted.json,
-  metadata:{...chart.metadata,audioFilename:audioName||chart.metadata.audioFilename||"song.mp3"},
+  metadata:{...chart.metadata,audioFilename:audioName||chart.metadata.audioFilename||"song.mp3",backgroundFilename:backgroundName||"background.png"},
   keyCount:chart.keyCount,noteCount:chart.notes.filter(note=>!note.isHold).length,holdCount:expectedHolds,
-  stats:converted.stats,warnings,audioBlob,previewNotes:chart.notes,convertedObjectCount,differencePercent};
+  stats:converted.stats,warnings,audioBlob,backgroundBlob,previewNotes:chart.notes,convertedObjectCount,differencePercent};
 }
 async function handle(files:File[]):Promise<WorkerResult[]>{
- const results:WorkerResult[]=[],audioFiles=files.filter(file=>isAudio(file.name));
+ const results:WorkerResult[]=[],audioFiles=files.filter(file=>isAudio(file.name)),imageFiles=files.filter(file=>isImage(file.name));
  for(const file of files){
   if(/\.osz$/i.test(file.name)){
    const archive=await JSZip.loadAsync(file);
@@ -38,7 +39,9 @@ async function handle(files:File[]):Promise<WorkerResult[]>{
      const chart=parseOsuMania(text,entry.name),wanted=basename(chart.metadata.audioFilename);
      const audioEntry=Object.values(archive.files).find(item=>!item.dir&&basename(item.name)===wanted&&isAudio(item.name));
      const audio=audioEntry?await audioEntry.async("blob"):undefined;
-     results.push(await build(text,entry.name,audio,audioEntry?basename(audioEntry.name):""));
+     const imageEntry=Object.values(archive.files).find(item=>!item.dir&&basename(item.name)===basename(chart.metadata.backgroundFilename)&&isImage(item.name));
+     const background=imageEntry?await imageEntry.async("blob"):undefined;
+     results.push(await build(text,entry.name,audio,audioEntry?basename(audioEntry.name):"",background,imageEntry?basename(imageEntry.name):""));
     }catch(error){results.push(failure(entry.name,error));}
    }
   }else if(/\.osu$/i.test(file.name)){
@@ -47,7 +50,8 @@ async function handle(files:File[]):Promise<WorkerResult[]>{
     const chart=parseOsuMania(text,file.name),wanted=basename(chart.metadata.audioFilename);
     let audio=audioFiles.find(item=>basename(item.name)===wanted);
     if(!audio&&audioFiles.length===1)audio=audioFiles[0];
-    results.push(await build(text,file.name,audio,audio?.name??""));
+    const image=imageFiles.find(item=>basename(item.name)===basename(chart.metadata.backgroundFilename))||(imageFiles.length===1?imageFiles[0]:undefined);
+    results.push(await build(text,file.name,audio,audio?.name??"",image,image?.name??""));
    }catch(error){results.push(failure(file.name,error));}
   }
  }
