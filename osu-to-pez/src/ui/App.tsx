@@ -40,8 +40,8 @@ export default function App(){
 
  const update=<K extends keyof AppSettings>(key:K,value:AppSettings[K])=>setSettings(current=>({...current,[key]:value}));
  const chooseFiles=useCallback((incoming:File[])=>{
-  const accepted=incoming.filter(file=>/\\.(osu|osz|mp3|ogg|wav|m4a|flac)$/i.test(file.name));
-  if(!accepted.some(file=>/\\.(osu|osz)$/i.test(file.name))){setMessage(settings.language==="vi"?"Hãy chọn ít nhất một tệp .osu hoặc .osz.":"Select at least one .osu or .osz file.");return;}
+  const accepted=incoming.filter(file=>/\.(osu|osz|mp3|ogg|wav|m4a|flac)$/i.test(file.name));
+  if(!accepted.some(file=>/\.(osu|osz)$/i.test(file.name))){setMessage(settings.language==="vi"?"Hãy chọn ít nhất một tệp .osu hoặc .osz.":"Select at least one .osu or .osz file.");return;}
   setFiles(accepted);setResults([]);setSelectedId("");setMessage("");
  },[settings.language]);
 
