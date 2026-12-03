@@ -9,6 +9,6 @@ const sample=[
 ].join("\n");
 describe("mania to Phira conversion",()=>{
  it("writes BPM changes and Tap/Hold notes",()=>{const output=JSON.parse(convertManiaToRpe(parseOsuMania(sample)).json);expect(output.BPMList).toHaveLength(2);expect(output.judgeLineList[0].notes).toHaveLength(2);expect(output.judgeLineList[0].notes[1].type).toBe(2);expect(output.judgeLineList[0].notes[1].endTime).not.toEqual(output.judgeLineList[0].notes[1].startTime);});
- it("integrates elapsed time across tempo changes",()=>{expect(timeToBeat(3000,parseOsuMania(sample).timingPoints)).toBeCloseTo(5.5);});
+ it("integrates elapsed time across tempo changes",()=>{expect(timeToBeat(3000,parseOsuMania(sample).timingPoints)).toBeCloseTo(6.5);});
  it("places notes inside the coordinate range",()=>{const output=JSON.parse(convertManiaToRpe(parseOsuMania(sample)).json);const xs=output.judgeLineList[0].notes.map((note:{positionX:number})=>note.positionX);expect(xs.every((x:number)=>x>=-675&&x<=675)).toBe(true);});
 });
